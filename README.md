@@ -1,119 +1,185 @@
-# 💳 Credit Card Fraud Detection using Machine Learning
+# 💳 Credit Card Fraud Detection Using Machine Learning
+
+![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)
+![Machine Learning](https://img.shields.io/badge/Machine%20Learning-Random%20Forest-green)
+![Status](https://img.shields.io/badge/Project-Completed-success)
 
 ## 📌 Project Overview
 
-Credit card fraud is a major challenge in the financial industry. This project focuses on using Python and Machine Learning to analyze credit card transactions and identify potentially fraudulent activities.
+This project focuses on detecting fraudulent credit card transactions using Machine Learning.
 
-The goal is to build a data-driven classification system that can distinguish between legitimate and fraudulent transactions.
+A Random Forest Classifier is implemented to distinguish between legitimate and fraudulent transactions using transaction-related features.
+
+The project includes Exploratory Data Analysis (EDA), data visualization, model training, and performance evaluation.
 
 ## 🎯 Objectives
 
 - Analyze credit card transaction data.
-- Perform exploratory data analysis (EDA).
-- Understand patterns in fraudulent transactions.
-- Prepare data for machine learning.
-- Build and evaluate fraud classification models.
-- Assess model performance using appropriate evaluation metrics.
+- Identify patterns in fraudulent transactions.
+- Understand the class imbalance problem.
+- Visualize relationships between transaction features.
+- Train a Random Forest classification model.
+- Evaluate model performance using classification metrics.
 
 ## 🛠️ Technologies Used
 
-- Python
-- NumPy
-- Pandas
-- Matplotlib
-- Seaborn
-- Scikit-learn
-- Jupyter Notebook
+| Technology | Purpose |
+|---|---|
+| Python | Programming |
+| NumPy | Numerical operations |
+| Pandas | Data manipulation |
+| Matplotlib | Data visualization |
+| Seaborn | Statistical visualization |
+| Scikit-learn | Machine Learning |
+| Jupyter Notebook | Development environment |
 
-## 📂 Project Structure
+## 📂 Dataset Information
 
-```text
-Credit-Card-Fraud-Detection/
-│
-├── froud.ipynb
-└── README.md
-```
+The dataset contains 284,807 credit card transactions with 31 columns.
 
-## 📊 Dataset
+| Feature | Description |
+|---|---|
+| Time | Time elapsed between transactions |
+| V1–V28 | Anonymized transaction features |
+| Amount | Transaction amount |
+| Class | Target variable |
 
-The project uses credit card transaction data containing:
+**Target Variable:**
+- `0` – Legitimate transaction
+- `1` – Fraudulent transaction
 
-- Time: Time elapsed between transactions.
-- V1–V28: Anonymized transaction features.
-- Amount: Transaction amount.
-- Class: Target variable.
+### Dataset Distribution
 
-**Target variable:**
-- 0 = Legitimate transaction
-- 1 = Fraudulent transaction
+| Transaction Type | Count |
+|---|---:|
+| Legitimate | 284,315 |
+| Fraudulent | 492 |
+| Total | 284,807 |
 
-The dataset contains highly imbalanced classes, making fraud detection a challenging classification problem.
+The dataset is highly imbalanced, with fraudulent transactions representing approximately 0.173% of all transactions.
 
-## ⚙️ Project Workflow
+## 🔍 Exploratory Data Analysis (EDA)
 
-1. Import Python libraries.
-2. Load the transaction dataset.
-3. Explore and understand the data.
-4. Perform data preprocessing.
-5. Analyze class distribution.
-6. Train machine learning models.
-7. Evaluate model performance.
+The following analysis was performed:
 
-## 📈 Model Evaluation
+- Dataset inspection using Pandas.
+- Statistical summary using `describe()`.
+- Separation of fraudulent and legitimate transactions.
+- Transaction amount analysis.
+- Correlation matrix visualization using Seaborn.
 
-The following metrics are relevant for evaluating fraud detection models:
+## ⚙️ Machine Learning Workflow
 
-- Accuracy
-- Precision
-- Recall
-- F1-Score
-- Confusion Matrix
-- ROC-AUC Score
+1. Import required Python libraries.
+2. Load the credit card transaction dataset.
+3. Perform exploratory data analysis.
+4. Analyze fraudulent and legitimate transactions.
+5. Separate independent and dependent variables.
+6. Split the dataset into training and testing sets (80:20).
+7. Train a Random Forest Classifier.
+8. Generate predictions on the test dataset.
+9. Evaluate model performance.
 
-*Actual model names and evaluation results will be added after verifying the notebook.*
+## 🤖 Machine Learning Algorithm
 
-## 🚀 How to Run the Project
+### Random Forest Classifier
 
-**1. Clone the repository**
+Random Forest is an ensemble learning algorithm that combines multiple decision trees to perform classification.
+
+In this project:
+- Input: 30 transaction features.
+- Output: Fraudulent or legitimate transaction.
+- Algorithm: Random Forest Classifier.
+- Training data: 80%.
+- Testing data: 20%.
+
+## 📊 Model Performance
+
+The Random Forest model achieved the following results on the test dataset:
+
+| Evaluation Metric | Score |
+|---|---:|
+| Accuracy | 99.96% |
+| Precision | 96.20% |
+| Recall | 77.55% |
+| F1-Score | 85.88% |
+| Matthews Correlation Coefficient | 86.35% |
+
+### Understanding the Results
+
+- **Accuracy:** Overall proportion of correct predictions.
+- **Precision:** How many predicted fraud transactions were actually fraudulent.
+- **Recall:** How many actual fraud transactions were detected.
+- **F1-Score:** Balance between precision and recall.
+- **MCC:** A balanced measure of classification performance.
+
+### Confusion Matrix
+
+The project also visualizes the confusion matrix using Seaborn to examine correct and incorrect classifications.
+
+## 📈 Visualizations
+
+The notebook includes:
+
+- Correlation heatmap.
+- Fraudulent transaction amount statistics.
+- Legitimate transaction amount statistics.
+- Confusion matrix.
+
+## 🚀 How to Run This Project
+
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/sohilsiddiqui840-sudo/Credit-Card-Fraud-Detection.git
 ```
 
-**2. Navigate to the project directory**
+### 2. Navigate to the project
 
 ```bash
 cd Credit-Card-Fraud-Detection
 ```
 
-**3. Install dependencies**
+### 3. Install dependencies
 
 ```bash
 pip install numpy pandas matplotlib seaborn scikit-learn jupyter
 ```
 
-**4. Launch Jupyter Notebook**
+### 4. Download the dataset
+
+Download the credit card fraud dataset from Kaggle:
+
+https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud
+
+Place `creditcard.csv` in the project directory.
+
+### 5. Open Jupyter Notebook
 
 ```bash
 jupyter notebook
 ```
 
-Open `froud.ipynb` and run the notebook cells.
+Open `froud.ipynb` and execute the cells.
 
 ## 🔮 Future Improvements
 
-- Handle class imbalance using appropriate techniques.
-- Compare multiple classification algorithms.
-- Optimize model hyperparameters.
-- Develop an interactive Streamlit dashboard.
-- Deploy the trained model for real-time predictions.
+- Apply SMOTE to address class imbalance.
+- Compare Random Forest with Logistic Regression and XGBoost.
+- Use stratified train-test splitting.
+- Perform hyperparameter tuning.
+- Improve fraud detection recall.
+- Build an interactive Streamlit dashboard.
+- Develop a prediction interface for new transactions.
 
 ## 👨‍💻 Author
 
 **Sohil Siddiqui**
 
-GitHub: [@sohilsiddiqui840-sudo](https://github.com/sohilsiddiqui840-sudo)
+GitHub: [sohilsiddiqui840-sudo](https://github.com/sohilsiddiqui840-sudo)
+
+Project Repository: [Credit Card Fraud Detection](https://github.com/sohilsiddiqui840-sudo/Credit-Card-Fraud-Detection)
 
 ---
 
-⭐ If you find this project useful, consider starring the repository.
+⭐ If you find this project useful, consider giving the repository a star!
