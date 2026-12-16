@@ -1,147 +1,200 @@
 
+import streamlit as st
 import pandas as pd
 import numpy as np
 import joblib
 import json
 import os
+import plotly.express as px
 
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
-from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import Pipeline
+# --------------------------------
+# 1. PAGE CONFIGURATION
+# --------------------------------
 
-from sklearn.metrics import (
-    accuracy_score,
-    precision_score,
-    recall_score,
-    f1_score,
-    confusion_matrix,
-    classification_report
+st.set_page_config(
+    page_title="Credit Card Fraud Detection",
+    page_icon="💳",
+    layout="wide"
 )
-
-# --------------------------------
-# 1. LOAD DATASET
-# --------------------------------
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-DATA_PATH = os.path.join(BASE_DIR, "data", "creditcard.csv")
-
-df = pd.read_csv(DATA_PATH)
-
-print("Dataset loaded successfully!")
-print("Dataset Shape:", df.shape)
+MODEL_PATH = os.path.join(BASE_DIR, "models", "fraud_model.pkl")
+METADATA_PATH = os.path.join(BASE_DIR, "models", "metadata.json")
 
 # --------------------------------
-# 2. DATA PREPROCESSING
+# 2. LOAD MODEL AND METADATA
 # --------------------------------
 
-X = df.drop(columns=["Class"])
-y = df["Class"]
+@st.cache_resource
+def load_model():
+    return joblib.load(MODEL_PATH)
 
-X = X.replace([np.inf, -np.inf], np.nan)
-X = X.fillna(X.median())
+@st.cache_data
+def load_metadata():
+    with open(METADATA_PATH, "r") as file:
+        return json.load(file)
+
+if not os.path.exists(MODEL_PATH):
+    st.error("Model file not found: models/fraud_model.pkl")
+    st.stop()
+
+if not os.path.exists(METADATA_PATH):
+    st.error("Metadata file not found: models/metadata.json")
+    st.stop()
+
+model = load_model()
+metadata = load_metadata()
 
 # --------------------------------
-# 3. TRAIN TEST SPLIT
+# 3. SIDEBAR
 # --------------------------------
 
-X_train, X_test, y_train, y_test = train_test_split(
-    X,
-    y,
-    test_size=0.2,
-    random_state=42,
-    stratify=y
+st.sidebar.title("💳 Fraud Detection")
+page = st.sidebar.radio(
+    "Navigation",
+    ["Dashboard", "Fraud Prediction", "Model Performance"]
 )
 
 # --------------------------------
-# 4. CREATE ML PIPELINE
+# 4. DASHBOARD
 # --------------------------------
 
-model = Pipeline([
-    ("scaler", StandardScaler()),
-    ("classifier", LogisticRegression(
-        class_weight="balanced",
-        random_state=42,
-        max_iter=1000
-    ))
-])
+if page == "Dashboard":
+
+    st.title("💳 Credit Card Fraud Detection")
+    st.caption("Machine Learning powered fraud detection system")
+
+    st.success("Model loaded successfully!")
+
+    metrics = metadata["metrics"]
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric("Accuracy", f"{metrics['accuracy']*100:.2f}%")
+    col2.metric("Precision", f"{metrics['precision']*100:.2f}%")
+    col3.metric("Recall", f"{metrics['recall']*100:.2f}%")
+    col4.metric("F1 Score", f"{metrics['f1']*100:.2f}%")
+
+    st.divider()
+
+    st.subheader("Model Overview")
+
+    st.write("""
+    This application uses Logistic Regression with StandardScaler
+    to identify potentially fraudulent credit card transactions.
+
+    The model uses the features from the original credit card dataset.
+    """)
+
+    st.info("Use Fraud Prediction from the sidebar to test a transaction.")
 
 # --------------------------------
-# 5. TRAIN MODEL
+# 5. FRAUD PREDICTION
 # --------------------------------
 
-model.fit(X_train, y_train)
+elif page == "Fraud Prediction":
 
-print("Model training completed!")
+    st.title("Transaction Fraud Prediction")
+
+    features = metadata["features"]
+
+    st.write("Enter transaction feature values:")
+
+    with st.form("prediction_form"):
+
+        input_values = {}
+
+        cols = st.columns(3)
+
+        for i, feature in enumerate(features):
+
+            with cols[i % 3]:
+                input_values[feature] = st.number_input(
+                    feature,
+                    value=0.0,
+                    format="%.6f"
+                )
+
+        submitted = st.form_submit_button(
+            "Predict Transaction",
+            use_container_width=True
+        )
+
+    if submitted:
+
+        input_df = pd.DataFrame(
+            [input_values],
+            columns=features
+        )
+
+        prediction = model.predict(input_df)[0]
+
+        probability = model.predict_proba(input_df)[0][1]
+
+        if prediction == 1:
+            st.error("⚠️ Potential Fraudulent Transaction")
+        else:
+            st.success("✅ Transaction Classified as Legitimate")
+
+        st.metric(
+            "Predicted Fraud Probability",
+            f"{probability*100:.2f}%"
+        )
 
 # --------------------------------
-# 6. PREDICTION
+# 6. MODEL PERFORMANCE
 # --------------------------------
 
-y_pred = model.predict(X_test)
+elif page == "Model Performance":
 
-# --------------------------------
-# 7. MODEL EVALUATION
-# --------------------------------
+    st.title("Model Performance Analysis")
 
-metrics = {
-    "accuracy": float(accuracy_score(y_test, y_pred)),
-    "precision": float(precision_score(
-        y_test, y_pred, zero_division=0
-    )),
-    "recall": float(recall_score(
-        y_test, y_pred, zero_division=0
-    )),
-    "f1": float(f1_score(
-        y_test, y_pred, zero_division=0
-    )),
-    "confusion_matrix": confusion_matrix(
-        y_test, y_pred, labels=[0, 1]
-    ).tolist(),
-    "report": classification_report(
-        y_test,
-        y_pred,
-        output_dict=True,
-        zero_division=0
+    metrics = metadata["metrics"]
+
+    st.subheader("Evaluation Metrics")
+
+    performance_df = pd.DataFrame({
+        "Metric": ["Accuracy", "Precision", "Recall", "F1 Score"],
+        "Score": [
+            metrics["accuracy"],
+            metrics["precision"],
+            metrics["recall"],
+            metrics["f1"]
+        ]
+    })
+
+    fig = px.bar(
+        performance_df,
+        x="Metric",
+        y="Score",
+        title="Model Evaluation Scores",
+        text_auto=".3f"
     )
-}
 
-# --------------------------------
-# 8. CREATE MODELS FOLDER
-# --------------------------------
+    st.plotly_chart(fig, use_container_width=True)
 
-os.makedirs("models", exist_ok=True)
+    st.subheader("Confusion Matrix")
 
-# --------------------------------
-# 9. SAVE TRAINED MODEL
-# --------------------------------
+    cm = np.array(metrics["confusion_matrix"])
 
-joblib.dump(
-    model,
-    "models/fraud_model.pkl"
-)
+    fig_cm = px.imshow(
+        cm,
+        text_auto=True,
+        labels={
+            "x": "Predicted Class",
+            "y": "Actual Class",
+            "color": "Transactions"
+        },
+        x=["Legitimate", "Fraud"],
+        y=["Legitimate", "Fraud"],
+        title="Confusion Matrix"
+    )
 
-# --------------------------------
-# 10. SAVE METADATA
-# --------------------------------
+    st.plotly_chart(fig_cm, use_container_width=True)
 
-metadata = {
-    "features": X.columns.tolist(),
-    "metrics": metrics
-}
+    st.subheader("Classification Report")
 
-with open("models/metadata.json", "w") as file:
-    json.dump(metadata, file, indent=4)
+    report = pd.DataFrame(metrics["report"]).transpose()
 
-# --------------------------------
-# 11. DISPLAY RESULTS
-# --------------------------------
-
-print("\nModel and metadata saved successfully!")
-
-print("Accuracy:", metrics["accuracy"])
-print("Precision:", metrics["precision"])
-print("Recall:", metrics["recall"])
-print("F1 Score:", metrics["f1"])
-print("Confusion Matrix:", metrics["confusion_matrix"])
+    st.dataframe(report, use_container_width=True)
