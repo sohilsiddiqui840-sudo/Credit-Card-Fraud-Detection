@@ -174,7 +174,7 @@ Open `froud.ipynb` and execute the cells.
 
 ## 👨‍💻 Author
 
-**Sohil Siddiqui**
+**Sohil Khan**
 
 GitHub: [sohilsiddiqui840-sudo](https://github.com/sohilsiddiqui840-sudo)
 
