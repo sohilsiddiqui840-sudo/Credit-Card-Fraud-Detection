@@ -180,6 +180,12 @@ GitHub: [sohilsiddiqui840-sudo](https://github.com/sohilsiddiqui840-sudo)
 
 Project Repository: [Credit Card Fraud Detection](https://github.com/sohilsiddiqui840-sudo/Credit-Card-Fraud-Detection)
 
+## 🌐 Live Project Demo
+
+Explore the interactive Credit Card Fraud Detection dashboard:
+
+🚀 [Launch Live Dashboard](https://credit-card-fraud-detection-wsrenkod2japyzrd3un8vc.streamlit.app/)
+
 ---
 
 ⭐ If you find this project useful, consider giving the repository a star!
