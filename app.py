@@ -23,9 +23,11 @@ from sklearn.metrics import (
 # 1. LOAD DATASET
 # --------------------------------
 
-df = pd.read_csv(
-    r'C:\Users\ASUS\Downloads\creditcard.csv'
-)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+DATA_PATH = os.path.join(BASE_DIR, "data", "creditcard.csv")
+
+df = pd.read_csv(DATA_PATH)
 
 print("Dataset loaded successfully!")
 print("Dataset Shape:", df.shape)
